@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Love Story - Puzzle Quest</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function(){
+            emailjs.init("YOUR_PUBLIC_KEY"); // We'll set this up
+        })();
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .progress-container {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #495057;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .letters-display {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .letter-box {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            background: white;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .letter-box.space {
+            border: none;
+            background: transparent;
+        }
+
+        .letter-box.revealing {
+            animation: revealSequence 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .letter-box.revealed {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes revealSequence {
+            0% {
+                transform: scale(0.5) rotateY(0deg);
+                opacity: 0;
+            }
+            25% {
+                transform: scale(1.3) rotateY(180deg);
+            }
+            50% {
+                transform: scale(0.9) rotateY(360deg);
+            }
+            75% {
+                transform: scale(1.15) rotateY(540deg);
+            }
+            100% {
+                transform: scale(1) rotateY(720deg);
+                opacity: 1;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .letter-box.revealed::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            z-index: -1;
+            opacity: 0;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.1);
+            }
+        }
+
+        .letter-box.revealed::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            animation: shine 3s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                left: -100%;
+            }
+            20%, 100% {
+                left: 100%;
+            }
+        }
+
+        .puzzle-area {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .puzzle {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            animation: puzzleSlideIn 0.5s ease;
+        }
+
+        @keyframes puzzleSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .puzzle h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .puzzle-clues {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .clue {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .clue::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+            animation: feedbackPop 0.5s ease;
+        }
+
+        @keyframes feedbackPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .anagram-grid {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .anagram-letter {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .cipher-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+        }
+
+        .cipher-text {
+            font-size: 28px;
+            letter-spacing: 8px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .cipher-key {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+
+        .letter-table {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .letter-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+
+        .letter-cell {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .letter-cell .letter {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .letter-cell .number {
+            font-size: 10px;
+            color: #6c757d;
+        }
+
+        .letter-cell.highlight {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .letter-cell.highlight .number {
+            color: white;
+        }
+
+        .riddle-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 3px dashed #667eea;
+        }
+
+        .riddle-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #495057;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .hint-btn {
+            margin-top: 10px;
+            padding: 8px 20px;
+            background: #ffc107;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hint-btn:hover {
+            background: #ffb300;
+            transform: scale(1.05);
+        }
+
+        .hint-text {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+            color: #856404;
+            font-style: italic;
+        }
+
+        .hint-text.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .final-message {
+            display: none;
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .final-message.show {
+            display: block;
+            animation: finalReveal 1.5s ease;
+        }
+
+        @keyframes finalReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+            }
+            50% {
+                transform: scale(1.05) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .heart-container {
+            font-size: 60px;
+            margin: 20px 0;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            50% { transform: scale(1); }
+        }
+
+        .final-question {
+            font-size: 2.5em;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .emoji-large {
+            font-size: 64px;
+            margin: 20px 0;
+        }
+
+        /* Yes/No Modal */
+        .decision-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .decision-modal.active {
+            display: flex;
+            animation: modalFadeIn 0.5s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .decision-content {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 600px;
+            animation: modalBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes modalBounce {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .decision-content h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .decision-buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 40px;
+            position: relative;
+        }
+
+        .decision-btn {
+            padding: 20px 50px;
+            font-size: 1.5em;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .yes-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .no-btn {
+            background: #e74c3c;
+            color: white;
+            position: absolute;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .no-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Success celebration */
+        .success-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .success-overlay.active {
+            display: flex;
+            animation: successFadeIn 1s ease;
+        }
+
+        @keyframes successFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-message {
+            color: white;
+            text-align: center;
+            animation: successPop 1s ease;
+        }
+
+        @keyframes successPop {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .success-message h1 {
+            font-size: 5em;
+            margin-bottom: 30px;
+        }
+
+        .success-message p {
+            font-size: 2em;
+        }
+
+        .firework {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @keyframes fireworkFall {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(var(--fall-distance)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Floating hearts for celebration */
+        .floating-heart {
+            position: fixed;
+            font-size: 40px;
+            pointer-events: none;
+            animation: floatUp 4s ease-in-out infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .letter-box {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+            .decision-content {
+                padding: 30px 20px;
+            }
+            .decision-content h2 {
+                font-size: 1.8em;
+            }
+            .decision-btn {
+                padding: 15px 30px;
+                font-size: 1.2em;
+            }
+            .success-message h1 {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💝 Our Love Story Quiz 💝</h1>
+            <p>Answer questions only WE would know...</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-text">Unlock the question: <span id="progress">0/14</span></div>
+            <div class="letters-display" id="letters"></div>
+        </div>
+
+        <div class="puzzle-area" id="puzzle-area"></div>
+
+        <div class="final-message" id="final-message">
+            <div class="heart-container">💕 💖 💝 💗 💘</div>
+            <div class="final-question">Will you be my Valentine?</div>
+            <div class="heart-container">💕 💖 💝 💗 💘</div>
+            <p style="font-size: 1.2em; color: #6c757d; margin-top: 20px;">
+                You solved all the puzzles about US! 🥰
+            </p>
+        </div>
+    </div>
+
+    <!-- Decision Modal -->
+    <div class="decision-modal" id="decision-modal">
+        <div class="decision-content">
+            <h2>💕 So... what do you say? 💕</h2>
+            <div class="decision-buttons">
+                <button class="decision-btn yes-btn" onclick="handleYes()">YES! 💖</button>
+                <button class="decision-btn no-btn" id="no-btn" onmouseover="runAwayNo()" onclick="runAwayNo()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-message">
+            <h1>🎉 YESSS! 🎉</h1>
+            <p>I knew you'd say yes! 💕</p>
+            <p style="font-size: 1.5em; margin-top: 20px;">Get ready for the best Valentine's Day ever! 🥰</p>
+        </div>
+    </div>
+
+    <script>
+        const message = "BE MY VALENTINE?";
+        
+        const puzzles = [
+            {
+                type: 'riddle',
+                question: 'Our First Child 🐾',
+                html: `
+                    <div class="puzzle-clues">
+                        <div class="clue">I'm not your typical child, but I'm family nonetheless</div>
+                        <div class="clue">I have four paws and a wagging tail</div>
+                        <div class="clue">My name is also a beloved Japanese delicacy 🍣</div>
+                        <div class="clue">What do you call our furry bundle of joy?</div>
+                    </div>
+                `,
+                answer: ['sushi'],
+                hint: 'Think about what you roll with rice and seaweed... our doggo shares this name!',
+                letters: 'BE'
+            },
+            {
+                type: 'cipher',
+                question: 'Breakfast Detective 🥞',
+                html: `
+                    <div class="cipher-box">
+                        <div style="font-size: 20px; margin-bottom: 15px;">
+                            Decode my favorite stuffed flatbread:
+                        </div>
+                        <div class="cipher-text">B M P P</div>
+                        <div class="cipher-key">
+                            Hint: Each letter is shifted by +1 in the alphabet<br>
+                            (A→B, Z→A, it wraps around!)
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px; color: #6c757d;">
+                        What's inside my favorite paratha?
+                    </div>
+                `,
+                answer: ['aloo', 'allu', 'potato'],
+                hint: 'Shift each letter back by 1: B→A, M→L, P→O, P→O',
+                letters: ' MY'
+            },
+            {
+                type: 'lettermath',
+                question: 'The First Gift 🎁',
+                html: `
+                    <div style="text-align: center; margin-bottom: 20px; font-size: 1.1em; color: #495057;">
+                        Solve this letter-position puzzle to find my first gift to you:
+                    </div>
+                    <div class="letter-table">
+                        <div style="text-align: center; margin-bottom: 10px; color: #6c757d; font-size: 14px;">
+                            Letter positions in alphabet (A=1, B=2, C=3... Z=26)
+                        </div>
+                        <div class="letter-row">
+                            <div class="letter-cell highlight">
+                                <span class="letter">F</span>
+                                <span class="number">6</span>
+                            </div>
+                            <div class="letter-cell highlight">
+                                <span class="letter">L</span>
+                                <span class="number">12</span>
+                            </div>
+                            <div class="letter-cell highlight">
+                                <span class="letter">O</span>
+                                <span class="number">15</span>
+                            </div>
+                            <div class="letter-cell">
+                                <span class="letter">?</span>
+                                <span class="number">23</span>
+                            </div>
+                            <div class="letter-cell">
+                                <span class="letter">?</span>
+                                <span class="number">5</span>
+                            </div>
+                            <div class="letter-cell">
+                                <span class="letter">?</span>
+                                <span class="number">18</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="puzzle-clues">
+                        <div class="clue">Convert position 23, 5, and 18 back to letters</div>
+                        <div class="clue">Put them after FLO to complete the word</div>
+                        <div class="clue">Something that blooms and smells sweet 🌸</div>
+                    </div>
+                `,
+                answer: ['flower', 'flowers'],
+                hint: 'Position 23 = W, Position 5 = E, Position 18 = R. FLO + W + E + R = FLOWER',
+                letters: ' VA'
+            },
+            {
+                type: 'crypticriddle',
+                question: 'What I Call You 💕',
+                html: `
+                    <div class="riddle-box">
+                        <div class="riddle-text">
+                            "I begin with our child's name so dear,<br>
+                            But three letters vanish, crystal clear.<br>
+                            Two new ones arrive to take their place,<br>
+                            Creating your nickname, short and sweet with grace.<br><br>
+                            
+                            From five letters down to only four,<br>
+                            The sound stays similar, maybe more.<br>
+                            In Japanese it means 'to like' or 'fond',<br>
+                            What is this name of which I'm fond?"
+                        </div>
+                    </div>
+                    <div class="puzzle-clues">
+                        <div class="clue">Start with: SUSHI (our dog's name)</div>
+                        <div class="clue">Meaning: Japanese for "like/love" (好き)</div>
+                    </div>
+                `,
+                answer: ['suki'],
+                hint: 'SUSHI (5 letters) → Remove SHI (last 3) = SU → Add KI = SUKI (4 letters, means "like/love" in Japanese)',
+                letters: 'LEN'
+            },
+            {
+                type: 'anagram',
+                question: 'Picture Perfect Memory 📸',
+                html: `
+                    <div style="text-align: center; margin-bottom: 20px; font-size: 1.1em; color: #495057;">
+                        Unscramble these letters to find where we took our first photo together:
+                    </div>
+                    <div class="anagram-grid">
+                        <div class="anagram-letter">D</div>
+                        <div class="anagram-letter">O</div>
+                        <div class="anagram-letter">E</div>
+                        <div class="anagram-letter">H</div>
+                        <div class="anagram-letter">R</div>
+                        <div class="anagram-letter">I</div>
+                        <div class="anagram-letter">S</div>
+                        <div class="anagram-letter">L</div>
+                        <div class="anagram-letter">A</div>
+                        <div class="anagram-letter">N</div>
+                        <div class="anagram-letter">D</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px; color: #6c757d;">
+                        Hint: It's a U.S. state known as "The Ocean State" 🌊
+                    </div>
+                `,
+                answer: ['rhodeisland', 'rhode island'],
+                hint: 'Think of the smallest U.S. state! RHODE ISLAND',
+                letters: 'TINE'
+            },
+            {
+                type: 'memory',
+                question: 'Love Language 💭',
+                html: `
+                    <div class="emoji-large">🐕 + 🥔 + 🌺</div>
+                    <div class="puzzle-clues">
+                        <div class="clue">Our dog child's name (5 letters)</div>
+                        <div class="clue">Plus what's in my favorite paratha (4 letters)</div>
+                        <div class="clue">Plus my first gift to you (6 letters)</div>
+                        <div class="clue">Plus your nickname from me (4 letters)</div>
+                        <div class="clue">Plus where our first photo was (no space: 11 letters)</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 20px; font-size: 1.1em; color: #495057;">
+                        How many total letters are in ALL five answers combined?<br>
+                        <small>(Count letters only, treat "Rhode Island" as one word)</small>
+                    </div>
+                `,
+                answer: ['30', 'thirty'],
+                hint: 'SUSHI(5) + ALOO(4) + FLOWER(6) + SUKI(4) + RHODEISLAND(11) = 30 letters',
+                letters: '?'
+            }
+        ];
+
+        let currentPuzzle = 0;
+        let revealedLetters = 0;
+
+        function initLetters() {
+            const lettersDiv = document.getElementById('letters');
+            message.split('').forEach(letter => {
+                const box = document.createElement('div');
+                box.className = 'letter-box';
+                if (letter === ' ') {
+                    box.classList.add('space');
+                    box.textContent = ' ';
+                } else {
+                    box.textContent = '?';
+                }
+                box.dataset.letter = letter;
+                lettersDiv.appendChild(box);
+            });
+        }
+
+        function createParticles(element) {
+            const rect = element.getBoundingClientRect();
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#ff6b6b', '#4ecdc4'];
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.position = 'fixed';
+                particle.style.left = rect.left + rect.width / 2 + 'px';
+                particle.style.top = rect.top + rect.height / 2 + 'px';
+                
+                const angle = (Math.PI * 2 * i) / 20;
+                const velocity = 50 + Math.random() * 50;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.animation = `particleBurst 0.8s ease-out forwards`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+
+        function revealLetters(letters) {
+            const boxes = document.querySelectorAll('.letter-box');
+            let letterIdx = 0;
+            
+            for (let i = 0; i < letters.length; i++) {
+                const charToReveal = letters[i];
+                
+                let found = false;
+                for (let j = 0; j < boxes.length && !found; j++) {
+                    const box = boxes[j];
+                    if (box.dataset.letter === charToReveal && !box.classList.contains('revealed')) {
+                        setTimeout(() => {
+                            if (charToReveal !== ' ') {
+                                box.classList.add('revealing');
+                                createParticles(box);
+                                
+                                setTimeout(() => {
+                                    box.textContent = charToReveal;
+                                    box.classList.remove('revealing');
+                                    box.classList.add('revealed');
+                                    revealedLetters++;
+                                    updateProgress();
+                                }, 600);
+                            }
+                        }, 600 * letterIdx);
+                        letterIdx++;
+                        found = true;
+                    }
+                }
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('progress').textContent = `${revealedLetters}/${message.replace(/\s/g, '').length}`;
+        }
+
+        function createPuzzle(puzzle, index) {
+            const puzzleDiv = document.createElement('div');
+            puzzleDiv.className = 'puzzle';
+            
+            puzzleDiv.innerHTML = `
+                <h3>Puzzle ${index + 1}: ${puzzle.question}</h3>
+                ${puzzle.html || ''}
+                <input type="text" class="answer-input" id="answer-${index}" placeholder="Type your answer here...">
+                <button class="submit-btn" onclick="checkAnswer(${index})">Submit Answer</button>
+                <button class="hint-btn" onclick="showHint(${index})">💡 Need a hint?</button>
+                <div class="hint-text" id="hint-${index}">${puzzle.hint}</div>
+                <div class="feedback" id="feedback-${index}"></div>
+            `;
+
+            return puzzleDiv;
+        }
+
+        function showHint(index) {
+            const hint = document.getElementById(`hint-${index}`);
+            hint.classList.add('show');
+        }
+
+        function checkAnswer(index) {
+            const input = document.getElementById(`answer-${index}`);
+            const feedback = document.getElementById(`feedback-${index}`);
+            const puzzle = puzzles[index];
+            const answer = input.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+
+            let isCorrect = false;
+
+            if (puzzle.customCheck) {
+                isCorrect = puzzle.customCheck(input.value);
+            } else {
+                isCorrect = puzzle.answer.some(validAnswer => 
+                    answer === validAnswer.toLowerCase().replace(/[^a-z0-9]/g, '')
+                );
+            }
+
+            if (isCorrect) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✓ Perfect! You remember! 💕 Unlocking letters...';
+                input.disabled = true;
+                
+                const submitBtn = document.getElementById(`answer-${index}`)?.closest('.puzzle')?.querySelector('.submit-btn');
+                const hintBtn = document.getElementById(`answer-${index}`)?.closest('.puzzle')?.querySelector('.hint-btn');
+                if (submitBtn) submitBtn.disabled = true;
+                if (hintBtn) hintBtn.disabled = true;
+                
+                revealLetters(puzzle.letters);
+
+                const lettersCount = puzzle.letters.replace(/\s/g, '').length;
+                const totalAnimationTime = 600 * lettersCount + 1500;
+
+                setTimeout(() => {
+                    if (index < puzzles.length - 1) {
+                        showNextPuzzle();
+                    } else {
+                        showFinalMessage();
+                    }
+                }, totalAnimationTime);
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = '✗ Hmm, not quite... think harder about our memories! 💭';
+                setTimeout(() => {
+                    feedback.className = 'feedback';
+                }, 2000);
+            }
+        }
+
+        function showNextPuzzle() {
+            currentPuzzle++;
+            if (currentPuzzle < puzzles.length) {
+                const puzzleArea = document.getElementById('puzzle-area');
+                puzzleArea.innerHTML = '';
+                const puzzle = createPuzzle(puzzles[currentPuzzle], currentPuzzle);
+                puzzleArea.appendChild(puzzle);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function showFinalMessage() {
+            setTimeout(() => {
+                document.getElementById('puzzle-area').style.display = 'none';
+                document.getElementById('final-message').classList.add('show');
+                
+                // Wait 3 seconds then show decision modal
+                setTimeout(() => {
+                    document.getElementById('decision-modal').classList.add('active');
+                }, 3000);
+            }, 2000);
+        }
+
+        // Runaway No button
+        function runAwayNo() {
+            const noBtn = document.getElementById('no-btn');
+            const maxX = window.innerWidth - 200;
+            const maxY = window.innerHeight - 100;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.transition = 'all 0.3s ease';
+        }
+
+        // Handle Yes click
+        function handleYes() {
+            // Hide decision modal
+            document.getElementById('decision-modal').classList.remove('active');
+            
+            // Send email notification
+            sendEmailNotification();
+            
+            // Show success overlay
+            document.getElementById('success-overlay').classList.add('active');
+            
+            // Start celebrations
+            createMassiveFireworks();
+            createFloatingHearts();
+        }
+
+        // Email notification using EmailJS
+        function sendEmailNotification() {
+            // Using EmailJS - you'll need to set this up
+            // For now, using a simple form submission alternative
+            
+            // Alternative: Using Formspree (simpler, no setup needed)
+            fetch('https://formspree.io/f/YOUR_FORM_ID', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    to: 'champhrishi@gmail.com',
+                    subject: '💕 SHE SAID YES! 💕',
+                    message: 'Your girlfriend just said YES to being your Valentine! 🎉❤️\n\nTime: ' + new Date().toLocaleString()
+                })
+            }).catch(err => console.log('Email send failed, but she said yes!'));
+        }
+
+        function createMassiveFireworks() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#ff6b6b', '#ffd93d', '#00d2ff'];
+            
+            for (let i = 0; i < 300; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 50 + '%';
+                    firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.setProperty('--fall-distance', (Math.random() * 500 + 200) + 'px');
+                    firework.style.animation = `fireworkFall ${Math.random() * 2 + 1}s ease-out forwards`;
+                    
+                    document.body.appendChild(firework);
+                    
+                    setTimeout(() => firework.remove(), 3000);
+                }, i * 15);
+            }
+            
+            // Continuous fireworks
+            setInterval(() => {
+                for (let i = 0; i < 10; i++) {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 50 + '%';
+                    firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.setProperty('--fall-distance', (Math.random() * 500 + 200) + 'px');
+                    firework.style.animation = `fireworkFall ${Math.random() * 2 + 1}s ease-out forwards`;
+                    
+                    document.body.appendChild(firework);
+                    
+                    setTimeout(() => firework.remove(), 3000);
+                }
+            }, 400);
+        }
+
+        function createFloatingHearts() {
+            const hearts = ['❤️', '💕', '💖', '💗', '💝', '💘', '💞'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                
+                document.body.appendChild(heart);
+                
+                setTimeout(() => heart.remove(), 7000);
+            }, 300);
+        }
+
+        // Initialize
+        initLetters();
+        document.getElementById('puzzle-area').appendChild(createPuzzle(puzzles[0], 0));
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const activeInput = document.activeElement;
+                if (activeInput.classList.contains('answer-input')) {
+                    const index = parseInt(activeInput.id.split('-')[1]);
+                    checkAnswer(index);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
